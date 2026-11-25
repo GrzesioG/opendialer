@@ -2,11 +2,13 @@ package dev.alenajam.opendialer.core.common
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.net.Uri
 import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.preference.PreferenceManager
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import java.io.File
 
 object SharedPreferenceHelper {
     const val SP_QUICK_RESPONSES = "SP_QUICK_RESPONSES"
@@ -17,6 +19,12 @@ object SharedPreferenceHelper {
     const val KEY_SETTING_BLOCKED_NUMBERS = "blockedNumbers"
     const val KEY_SETTING_NOTIFICATION_SETTINGS = "notificationSettings"
     const val KEY_SETTING_UPDATE_CHECKS = "update_checks"
+    const val KEY_INCOMING_CALL_BG_TYPE = "incoming_call_bg_type"
+    const val KEY_INCOMING_CALL_BG_COLOR = "incoming_call_bg_color"
+    const val KEY_INCOMING_CALL_BG_IMAGE_PATH = "incoming_call_bg_image_path"
+    const val KEY_OUTGOING_CALL_BG_TYPE = "outgoing_call_bg_type"
+    const val KEY_OUTGOING_CALL_BG_COLOR = "outgoing_call_bg_color"
+    const val KEY_OUTGOING_CALL_BG_IMAGE_PATH = "outgoing_call_bg_image_path"
     private const val KEY_CALL_LOG_FAVORITES_EXPANDED = "call_log_favorites_expanded"
     private const val KEY_DISMISSED_UPDATE_VERSION = "dismissed_update_version"
     private const val KEY_UPDATE_LAST_CHECK_MILLIS = "update_last_check_millis"
@@ -157,5 +165,80 @@ object SharedPreferenceHelper {
             .putString(KEY_AVAILABLE_UPDATE_VERSION, version)
             .putString(KEY_AVAILABLE_UPDATE_URL, url)
             .apply()
+    }
+
+    fun getIncomingCallBackground(context: Context): CallBackgroundConfig {
+        val sp = getSharedPreferences(context)
+        val typeStr = sp.getString(KEY_INCOMING_CALL_BG_TYPE, CallBackgroundType.DEFAULT.name)
+        val type = runCatching { CallBackgroundType.valueOf(typeStr ?: CallBackgroundType.DEFAULT.name) }
+            .getOrDefault(CallBackgroundType.DEFAULT)
+        val color = if (sp.contains(KEY_INCOMING_CALL_BG_COLOR)) sp.getInt(KEY_INCOMING_CALL_BG_COLOR, 0) else null
+        val imagePath = sp.getString(KEY_INCOMING_CALL_BG_IMAGE_PATH, null)
+        return CallBackgroundConfig(type = type, color = color, imagePath = imagePath)
+    }
+
+    fun setIncomingCallBackground(context: Context, config: CallBackgroundConfig) {
+        val editor = getSharedPreferences(context).edit()
+            .putString(KEY_INCOMING_CALL_BG_TYPE, config.type.name)
+        if (config.color != null) {
+            editor.putInt(KEY_INCOMING_CALL_BG_COLOR, config.color)
+        } else {
+            editor.remove(KEY_INCOMING_CALL_BG_COLOR)
+        }
+        if (config.imagePath != null) {
+            editor.putString(KEY_INCOMING_CALL_BG_IMAGE_PATH, config.imagePath)
+        } else {
+            editor.remove(KEY_INCOMING_CALL_BG_IMAGE_PATH)
+        }
+        editor.apply()
+    }
+
+    fun getOutgoingCallBackground(context: Context): CallBackgroundConfig {
+        val sp = getSharedPreferences(context)
+        val typeStr = sp.getString(KEY_OUTGOING_CALL_BG_TYPE, CallBackgroundType.DEFAULT.name)
+        val type = runCatching { CallBackgroundType.valueOf(typeStr ?: CallBackgroundType.DEFAULT.name) }
+            .getOrDefault(CallBackgroundType.DEFAULT)
+        val color = if (sp.contains(KEY_OUTGOING_CALL_BG_COLOR)) sp.getInt(KEY_OUTGOING_CALL_BG_COLOR, 0) else null
+        val imagePath = sp.getString(KEY_OUTGOING_CALL_BG_IMAGE_PATH, null)
+        return CallBackgroundConfig(type = type, color = color, imagePath = imagePath)
+    }
+
+    fun setOutgoingCallBackground(context: Context, config: CallBackgroundConfig) {
+        val editor = getSharedPreferences(context).edit()
+            .putString(KEY_OUTGOING_CALL_BG_TYPE, config.type.name)
+        if (config.color != null) {
+            editor.putInt(KEY_OUTGOING_CALL_BG_COLOR, config.color)
+        } else {
+            editor.remove(KEY_OUTGOING_CALL_BG_COLOR)
+        }
+        if (config.imagePath != null) {
+            editor.putString(KEY_OUTGOING_CALL_BG_IMAGE_PATH, config.imagePath)
+        } else {
+            editor.remove(KEY_OUTGOING_CALL_BG_IMAGE_PATH)
+        }
+        editor.apply()
+    }
+
+    fun saveCallBackgroundImage(context: Context, uri: Uri, isIncoming: Boolean): String? {
+        return runCatching {
+            val fileName = if (isIncoming) "call_bg_incoming.jpg" else "call_bg_outgoing.jpg"
+            val destFile = File(context.filesDir, fileName)
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                destFile.outputStream().use { output ->
+                    input.copyTo(output)
+                }
+            }
+            destFile.absolutePath
+        }.getOrNull()
+    }
+
+    fun clearCallBackgroundImage(context: Context, isIncoming: Boolean) {
+        runCatching {
+            val fileName = if (isIncoming) "call_bg_incoming.jpg" else "call_bg_outgoing.jpg"
+            val file = File(context.filesDir, fileName)
+            if (file.exists()) {
+                file.delete()
+            }
+        }
     }
 }

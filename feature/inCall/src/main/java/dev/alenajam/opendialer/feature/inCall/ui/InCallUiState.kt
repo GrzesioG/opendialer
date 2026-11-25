@@ -40,6 +40,7 @@ data class InCallUiState(
     val callerNumberLabel: String = "",
     val callerImageUri: String? = null,
     val isIncoming: Boolean = false,
+    val isIncomingCall: Boolean = false,
     val canHold: Boolean = false,
     val canMerge: Boolean = false,
     val canManageConference: Boolean = false,

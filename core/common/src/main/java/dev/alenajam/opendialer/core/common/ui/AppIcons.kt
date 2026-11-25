@@ -21,15 +21,18 @@ import androidx.compose.material.icons.filled.Voicemail
 import androidx.compose.material.icons.outlined.AddIcCall
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.CallEnd
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Dialpad
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Merge
 import androidx.compose.material.icons.outlined.MicOff
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Person
@@ -142,7 +145,10 @@ data class AppIcons(
     val arrowRight: IconSource,
     val arrowUp: IconSource,
     val arrowDown: IconSource,
-    val favorite: IconSource
+    val favorite: IconSource,
+    val check: IconSource = IconSource.Vector(Icons.Outlined.Check),
+    val palette: IconSource = IconSource.Vector(Icons.Outlined.Palette),
+    val image: IconSource = IconSource.Vector(Icons.Outlined.Image)
 )
 
 val DefaultAppIcons = AppIcons(
@@ -182,7 +188,10 @@ val DefaultAppIcons = AppIcons(
     arrowRight = IconSource.Vector(Icons.AutoMirrored.Filled.ArrowForward),
     arrowUp = IconSource.Vector(Icons.Filled.KeyboardArrowUp),
     arrowDown = IconSource.Vector(Icons.Filled.KeyboardArrowDown),
-    favorite = IconSource.Vector(Icons.Filled.Star)
+    favorite = IconSource.Vector(Icons.Filled.Star),
+    check = IconSource.Vector(Icons.Outlined.Check),
+    palette = IconSource.Vector(Icons.Outlined.Palette),
+    image = IconSource.Vector(Icons.Outlined.Image)
 )
 
 val LocalAppIcons = staticCompositionLocalOf { DefaultAppIcons }

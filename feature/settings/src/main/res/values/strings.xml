@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name" translatable="false">OpenDialer</string>
     <string name="opendialer_name" translatable="false">OpenDialer</string>
     <string name="version" translatable="false">v%1$s</string>
@@ -62,4 +62,21 @@
     <string name="icon_designer" translatable="false"></string>
     <string name="url_icon_designer" translatable="false"></string>
     <string name="icon_credit_format" comment="Icon credit. %1$s is the icon designer.">Icons by %1$s</string>
+    <string name="call_background" comment="Settings item title for customizing call backgrounds.">Call background</string>
+    <string name="call_background_description" comment="Settings item summary for call backgrounds.">Customize incoming and outgoing call backgrounds</string>
+    <string name="incoming_call" comment="Label for the incoming call tab or section.">Incoming call</string>
+    <string name="outgoing_call" comment="Label for the outgoing call tab or section.">Outgoing call</string>
+    <string name="background_default" comment="Option to use the default theme background.">Default</string>
+    <string name="background_default_description" comment="Description for the default background option.">Use app theme background</string>
+    <string name="background_color" comment="Option to use a solid color background.">Color</string>
+    <string name="background_color_description" comment="Description for the color background option.">Solid background color</string>
+    <string name="background_image" comment="Option to use an image as background.">Image</string>
+    <string name="background_image_description" comment="Description for the image background option.">Choose a photo or picture</string>
+    <string name="select_image" comment="Button label to select an image from the device.">Select image</string>
+    <string name="change_image" comment="Button label to change the selected background image.">Change image</string>
+    <string name="remove_image" comment="Button label to remove the selected background image.">Remove image</string>
+    <string name="call_screen_preview" comment="Heading for the call screen preview card.">Preview</string>
+    <string name="preview_caller_name" comment="Placeholder caller name in the preview.">Jane Doe</string>
+    <string name="choose_background_color" comment="Title for the simple color selector section.">Choose color</string>
+    <string name="failed_to_load_image" comment="Error message when an image fails to load.">Failed to load selected image</string>
 </resources>

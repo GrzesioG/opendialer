@@ -1,8 +1,10 @@
 package dev.alenajam.opendialer.feature.settings
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -39,7 +41,10 @@ import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DisplayOptionsScreen(onNavigateBack: () -> Unit) {
+fun DisplayOptionsScreen(
+    onNavigateBack: () -> Unit,
+    onOpenCallBackground: (() -> Unit)? = null
+) {
     val context = LocalContext.current
     var selectedTheme by remember { mutableStateOf(SharedPreferenceHelper.getThemeMode(context)) }
 
@@ -82,6 +87,29 @@ fun DisplayOptionsScreen(onNavigateBack: () -> Unit) {
                             bottomEnd = if (index == ThemeMode.entries.lastIndex) 20.dp else 2.dp
                         )
                     )
+                }
+            }
+
+            if (onOpenCallBackground != null) {
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    text = stringResource(R.string.call_background),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
+                )
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 1.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp),
+                    onClick = onOpenCallBackground
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(stringResource(R.string.call_background), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.call_background_description), style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
             }
         }

@@ -54,6 +54,8 @@ import dev.alenajam.opendialer.feature.settings.QuickResponsesRoute
 import dev.alenajam.opendialer.feature.settings.QuickResponsesScreen
 import dev.alenajam.opendialer.feature.settings.DisplayOptionsRoute
 import dev.alenajam.opendialer.feature.settings.DisplayOptionsScreen
+import dev.alenajam.opendialer.feature.settings.CallBackgroundRoute
+import dev.alenajam.opendialer.feature.settings.CallBackgroundScreen
 import dev.alenajam.opendialer.feature.settings.AboutRoute
 import dev.alenajam.opendialer.feature.settings.AboutScreen
 import dev.alenajam.opendialer.feature.settings.SettingsSubpage
@@ -91,6 +93,7 @@ data class SettingsScreenCallbacks(
     val onOpenSubpage: (String, String?) -> Unit,
     val onOpenQuickResponses: () -> Unit,
     val onOpenDisplayOptions: () -> Unit,
+    val onOpenCallBackground: () -> Unit = {},
 )
 
 data class SetupScreenCallbacks(
@@ -276,11 +279,13 @@ fun DialerApp(
                         onOpenSubpage = onOpenSubpage,
                         onOpenQuickResponses = { navController.navigate(QuickResponsesRoute) },
                         onOpenDisplayOptions = { navController.navigate(DisplayOptionsRoute) },
+                        onOpenCallBackground = { navController.navigate(CallBackgroundRoute) },
                     )
                     settingsContent?.invoke(settingsCallbacks) ?: SettingsScreen(
                         onNavigateBack = { navController.popBackStack() },
                         onOpenQuickResponses = settingsCallbacks.onOpenQuickResponses,
                         onOpenDisplayOptions = settingsCallbacks.onOpenDisplayOptions,
+                        onOpenCallBackground = settingsCallbacks.onOpenCallBackground,
                         subpages = settingsSubpages,
                         onOpenSubpage = onOpenSubpage,
                     )
@@ -293,7 +298,13 @@ fun DialerApp(
                     QuickResponsesScreen(onNavigateBack = { navController.popBackStack() })
                 }
                 composable<DisplayOptionsRoute> {
-                    DisplayOptionsScreen(onNavigateBack = { navController.popBackStack() })
+                    DisplayOptionsScreen(
+                        onNavigateBack = { navController.popBackStack() },
+                        onOpenCallBackground = { navController.navigate(CallBackgroundRoute) }
+                    )
+                }
+                composable<CallBackgroundRoute> {
+                    CallBackgroundScreen(onNavigateBack = { navController.popBackStack() })
                 }
                 composable<SettingsSubpageRoute> { backStackEntry ->
                     val route = backStackEntry.toRoute<SettingsSubpageRoute>()

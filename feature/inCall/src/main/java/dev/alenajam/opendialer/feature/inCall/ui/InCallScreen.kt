@@ -1,6 +1,7 @@
 package dev.alenajam.opendialer.feature.inCall.ui
 
 import android.app.Activity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,12 +21,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
+import dev.alenajam.opendialer.core.common.CallBackgroundType
+import dev.alenajam.opendialer.core.common.SharedPreferenceHelper
 import dev.alenajam.opendialer.core.common.getActivity
 import dev.alenajam.opendialer.core.common.ui.AppProviders
+import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,12 +85,55 @@ internal fun InCallScreen(
         }
     }
 
+    val isIncoming = uiState.isIncomingCall || uiState.isIncoming
+    val bgConfig = remember(isIncoming) {
+        if (isIncoming) {
+            SharedPreferenceHelper.getIncomingCallBackground(context)
+        } else {
+            SharedPreferenceHelper.getOutgoingCallBackground(context)
+        }
+    }
+
+    val imageFile = bgConfig.imagePath?.let { File(it) }?.takeIf { it.exists() }
+    val isCustomColor = bgConfig.type == CallBackgroundType.COLOR && bgConfig.color != null
+    val isCustomImage = bgConfig.type == CallBackgroundType.IMAGE && imageFile != null
+
+    val isDark = when {
+        isCustomImage -> true
+        isCustomColor -> Color(bgConfig.color ?: 0).luminance() < 0.5f
+        else -> false
+    }
+
+    val textColor: Color? = when {
+        isCustomImage || isCustomColor -> if (isDark) Color.White else Color.Black
+        else -> null
+    }
+    val textColorSecondary: Color? = when {
+        isCustomImage || isCustomColor -> (if (isDark) Color.White else Color.Black).copy(alpha = 0.75f)
+        else -> null
+    }
+    val surfaceColor = if (isCustomColor) Color(bgConfig.color ?: 0) else MaterialTheme.colorScheme.background
+
     AppProviders {
         Surface(
             modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background
+            color = surfaceColor
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
+                if (isCustomImage) {
+                    AsyncImage(
+                        model = imageFile,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.Black.copy(alpha = 0.35f))
+                    )
+                }
+
                 Column(modifier = Modifier.fillMaxWidth()) {
                     InCallDetails(
                         callerName = uiState.callerName,
@@ -92,6 +143,8 @@ internal fun InCallScreen(
                         durationMillis = durationMillis,
                         callerImageUri = uiState.callerImageUri,
                         isConference = canManageConference,
+                        textColor = textColor,
+                        textColorSecondary = textColorSecondary,
                         modifier = Modifier
                             .fillMaxWidth()
                             .statusBarsPadding()

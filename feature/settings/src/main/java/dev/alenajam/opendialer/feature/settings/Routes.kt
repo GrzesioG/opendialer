@@ -15,6 +15,9 @@ data object QuickResponsesRoute
 data object DisplayOptionsRoute
 
 @Serializable
+data object CallBackgroundRoute
+
+@Serializable
 data class SettingsSubpageRoute(val pageId: String, val payload: String? = null)
 
 @Serializable

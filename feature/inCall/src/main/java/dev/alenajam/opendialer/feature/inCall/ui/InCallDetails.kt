@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,6 +33,8 @@ fun InCallDetails(
     modifier: Modifier = Modifier,
     showCallerImage: Boolean = true,
     useCompactCallerText: Boolean = false,
+    textColor: Color? = null,
+    textColorSecondary: Color? = null,
 ) {
     val icons = LocalAppIcons.current
     Column(
@@ -47,7 +50,7 @@ fun InCallDetails(
                 getCallStatusLabel(status)
             },
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = textColorSecondary ?: MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Spacer(modifier = Modifier.height(if (useCompactCallerText) 0.dp else 8.dp))
@@ -62,6 +65,7 @@ fun InCallDetails(
             } else {
                 MaterialTheme.typography.headlineLarge
             },
+            color = textColor ?: MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
@@ -79,7 +83,7 @@ fun InCallDetails(
                 } else {
                     MaterialTheme.typography.bodyLarge
                 },
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = textColorSecondary ?: MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 

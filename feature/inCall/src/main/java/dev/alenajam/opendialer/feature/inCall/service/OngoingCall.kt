@@ -1,6 +1,7 @@
 package dev.alenajam.opendialer.feature.inCall.service
 
 import android.content.Context
+import android.os.Build
 import android.provider.ContactsContract
 import android.telecom.Call
 import android.telecom.VideoProfile
@@ -25,7 +26,8 @@ data class OngoingCallState(
     val canMerge: Boolean = false,
     val canHold: Boolean = false,
     val canSplit: Boolean = false,
-    val isAnonymous: Boolean = false
+    val isAnonymous: Boolean = false,
+    val isIncomingCall: Boolean = false
 )
 
 class OngoingCall(
@@ -65,6 +67,16 @@ class OngoingCall(
     init {
         call.registerCallback(callback)
         refreshIdentity()
+        val initialIsIncoming = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            when (call.details.callDirection) {
+                Call.Details.DIRECTION_INCOMING -> true
+                Call.Details.DIRECTION_OUTGOING -> false
+                else -> call.safeState == Call.STATE_RINGING
+            }
+        } else {
+            call.safeState == Call.STATE_RINGING
+        }
+        _state.update { it.copy(isIncomingCall = initialIsIncoming) }
         updateCallState(call.safeState)
     }
 
@@ -129,6 +141,9 @@ class OngoingCall(
         missedCallTracker.onStateChanged(state)
 
         when (state) {
+            Call.STATE_RINGING -> {
+                _state.update { it.copy(isIncomingCall = true) }
+            }
             Call.STATE_HOLDING -> {
                 if (lastState == Call.STATE_ACTIVE) {
                     accumulateActiveTime()
@@ -166,6 +181,7 @@ class OngoingCall(
     val callerImageUri: String? get() = _state.value.callerImageUri
     val isConference: Boolean get() = _state.value.isConference
     val isConferenced: Boolean get() = _state.value.isConferenced
+    val isIncomingCall: Boolean get() = _state.value.isIncomingCall
     val startTime: Long get() = _state.value.startTime
     val totalTime: Long get() = _state.value.totalTime
     val shouldNotifyMissedCall: Boolean get() = missedCallTracker.shouldNotify()
