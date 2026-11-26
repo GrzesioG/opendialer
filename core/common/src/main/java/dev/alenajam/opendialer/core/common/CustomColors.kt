@@ -9,9 +9,9 @@ data class CustomColors(
     val success: Color = Color.Unspecified
 )
 
-val LightSuccessColor = Color(0xFF4CAF50)
+val LightSuccessColor = Color(0xFF32BF55)
 
-val DarkSuccessColor = Color(0xFF2E7D32)
+val DarkSuccessColor = Color(0xFF32BF55)
 
 val LightCustomColors = CustomColors(
     success = LightSuccessColor

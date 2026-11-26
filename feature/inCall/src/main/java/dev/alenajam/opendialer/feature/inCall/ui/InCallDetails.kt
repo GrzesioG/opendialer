@@ -42,19 +42,18 @@ fun InCallDetails(
         modifier = modifier
     ) {
         val displayName = callerName.ifBlank { callerNumber.ifBlank { "Unknown" } }
-
-        Text(
-            text = if (status == CallStatus.ACTIVE) {
-                CommonUtils.getDurationTimeString(durationMillis)
-            } else {
-                getCallStatusLabel(status)
-            },
-            style = MaterialTheme.typography.bodyLarge,
-            color = textColorSecondary ?: MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        Spacer(modifier = Modifier.height(if (useCompactCallerText) 0.dp else 8.dp))
-
+        if (showCallerImage) {
+            ContactAvatar(
+                name = callerName.takeIf { it.isNotBlank() && it != callerNumber },
+                photoUri = callerImageUri,
+                colorKey = contactAvatarColorKey(callerName, callerNumber),
+                fallbackIconModifier = Modifier.size(56.dp),
+                avatarIcon = if (isConference) icons.conference else null,
+                initialTextStyle = MaterialTheme.typography.displayLarge,
+                modifier = Modifier.size(120.dp)
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+        }
         Text(
             text = displayName,
             style = if (useCompactCallerText) {
@@ -70,7 +69,6 @@ fun InCallDetails(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
-
         if (callerName.isNotBlank() && callerNumber.isNotBlank() && callerName != callerNumber) {
             Text(
                 text = if (callerNumberLabel.isBlank()) {
@@ -86,20 +84,16 @@ fun InCallDetails(
                 color = textColorSecondary ?: MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-
-        if (showCallerImage) {
-            Spacer(modifier = Modifier.height(80.dp))
-
-            ContactAvatar(
-                name = callerName.takeIf { it.isNotBlank() && it != callerNumber },
-                photoUri = callerImageUri,
-                colorKey = contactAvatarColorKey(callerName, callerNumber),
-                fallbackIconModifier = Modifier.size(72.dp),
-                avatarIcon = if (isConference) icons.conference else null,
-                initialTextStyle = MaterialTheme.typography.displayLarge,
-                modifier = Modifier.size(176.dp)
-            )
-        }
+        Spacer(modifier = Modifier.height(if (useCompactCallerText) 0.dp else 12.dp))
+        Text(
+            text = if (status == CallStatus.ACTIVE) {
+                CommonUtils.getDurationTimeString(durationMillis)
+            } else {
+                getCallStatusLabel(status)
+            },
+            style = MaterialTheme.typography.titleLarge.copy(letterSpacing = 2.sp),
+            color = textColorSecondary ?: MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 

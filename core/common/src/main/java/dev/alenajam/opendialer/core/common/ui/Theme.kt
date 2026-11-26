@@ -9,7 +9,6 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
-import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -19,6 +18,7 @@ import dev.alenajam.opendialer.core.common.DarkCustomColors
 import dev.alenajam.opendialer.core.common.LightCustomColors
 import dev.alenajam.opendialer.core.common.LocalCustomColorsScheme
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
@@ -276,8 +276,8 @@ val unspecified_scheme = ColorFamily(
 @Composable
 fun AppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    // Dynamic color is available on Android 12+. It is off by default so the Vivo sky palette applies.
+    dynamicColor: Boolean = false,
     content: @Composable() () -> Unit
 ) {
     val colorScheme = when {
@@ -286,9 +286,10 @@ fun AppTheme(
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
 
-        darkTheme -> darkScheme
-        else -> lightScheme
+        darkTheme -> vivoDarkScheme
+        else -> vivoLightScheme
     }
+    val usesVivoSky = !(dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
 
     val customColorScheme =
         if (darkTheme) DarkCustomColors
@@ -302,7 +303,7 @@ fun AppTheme(
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = extension.typography ?: Typography(),
+            typography = extension.typography ?: vivoTypography,
             shapes = expressiveShapes
         ) {
             if (backgroundPainter != null) {
@@ -313,6 +314,14 @@ fun AppTheme(
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.FillBounds
                     )
+                    content()
+                }
+            } else if (usesVivoSky) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(vivoBackgroundBrush(darkTheme))
+                ) {
                     content()
                 }
             } else {

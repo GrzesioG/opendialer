@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.DropdownMenu
@@ -102,9 +103,8 @@ fun InCallControls(
     }
 
     Surface(
-        tonalElevation = 8.dp,
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = Color.Transparent,
         shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp)
     ) {
         Column(
@@ -291,11 +291,11 @@ fun InCallControls(
                 onClick = onHangup,
                 enabled = canHangup,
                 color = MaterialTheme.colorScheme.error,
-                shape = RoundedCornerShape(32.dp),
+                shape = CircleShape,
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
-                    .width(224.dp)
-                    .height(64.dp)
+                    .width(90.dp)
+                    .height(62.dp)
                     .semantics {
                         contentDescription = endCallDescription
                         role = Role.Button
@@ -322,7 +322,7 @@ private fun MoreActionRow(
     Surface(
         onClick = action.onClick,
         enabled = action.enabled,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f),
         shape = RoundedCornerShape(
             topStart = if (roundTop) 20.dp else 2.dp,
             topEnd = if (roundTop) 20.dp else 2.dp,
@@ -340,7 +340,7 @@ private fun MoreActionRow(
                 color = if (action.isActive) {
                     MaterialTheme.colorScheme.primary
                 } else {
-                    MaterialTheme.colorScheme.surfaceContainerHigh
+                    Color.Transparent
                 },
                 shape = RoundedCornerShape(20.dp),
                 modifier = Modifier.size(48.dp)

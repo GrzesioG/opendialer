@@ -1,7 +1,6 @@
 package dev.alenajam.opendialer.feature.inCall.ui
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,7 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -43,9 +42,9 @@ internal fun CallButton(
 ) {
     val containerColor by animateColorAsState(
         targetValue = if (isActive == true && enabled) {
-            MaterialTheme.colorScheme.primary
+            MaterialTheme.colorScheme.onSurface
         } else {
-            MaterialTheme.colorScheme.surfaceContainerLowest
+            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)
         },
         animationSpec = spring(dampingRatio = 0.72f, stiffness = 500f),
         label = "Call control container"
@@ -54,17 +53,12 @@ internal fun CallButton(
         targetValue = if (!enabled) {
             MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
         } else if (isActive == true) {
-            MaterialTheme.colorScheme.onPrimary
+            MaterialTheme.colorScheme.primary
         } else {
             MaterialTheme.colorScheme.onSurface
         },
         animationSpec = spring(dampingRatio = 0.72f, stiffness = 500f),
         label = "Call control content"
-    )
-    val cornerRadius by animateDpAsState(
-        targetValue = if (isActive == true) 18.dp else 24.dp,
-        animationSpec = spring(dampingRatio = 0.68f, stiffness = 420f),
-        label = "Call control shape"
     )
     val stateDescription = stringResource(
         if (isActive == true) R.string.control_state_on else R.string.control_state_off
@@ -79,14 +73,13 @@ internal fun CallButton(
             onClick = onClick,
             enabled = enabled,
             modifier = Modifier
-                .width(72.dp)
-                .height(64.dp)
+                .size(62.dp)
                 .semantics(mergeDescendants = true) {
                     contentDescription = label
                     this.stateDescription = stateDescription
                     role = Role.Button
                 },
-            shape = RoundedCornerShape(cornerRadius),
+            shape = CircleShape,
             color = containerColor
         ) {
             Box {

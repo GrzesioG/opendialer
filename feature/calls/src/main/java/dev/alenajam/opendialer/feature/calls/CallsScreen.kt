@@ -5,6 +5,7 @@ import android.telephony.PhoneNumberUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -35,11 +36,14 @@ import androidx.compose.material.icons.outlined.CallMissed
 import androidx.compose.material.icons.outlined.CallReceived
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Voicemail
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -63,8 +67,11 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -77,6 +84,7 @@ import dev.alenajam.opendialer.core.common.telecom.CallAccount
 import dev.alenajam.opendialer.core.common.telecom.CallPlacementResult
 import dev.alenajam.opendialer.core.common.ui.CallAccountPicker
 import dev.alenajam.opendialer.core.common.ui.AppIcon
+import dev.alenajam.opendialer.core.common.ui.DefaultAppIcons
 import dev.alenajam.opendialer.core.common.ui.IconSource
 import dev.alenajam.opendialer.core.common.ui.LocalAppIcons
 import dev.alenajam.opendialer.data.calls.CallType
@@ -911,3 +919,687 @@ private fun AnonymousCallPreview() {
         onBlockStatusChanged = {},
         deleteCall = {})
 }
+
+@Preview(showBackground = true, widthDp = 380, heightDp = 800)
+@Composable
+fun VivoStyleRedesignPreview() {
+    val vivoBlue = Color(0xFF0F77FF)
+    val vivoCyan = Color(0xFF3ACAFA)
+    val vivoBlueContainer = Color(0x1A0F77FF)
+    val surfaceBg = Color(0xFFF8F9FA)
+    val cardBg = Color(0xFFFFFFFF)
+    val cardBorder = Color(0xFFE5E7EB)
+    val textPrimary = Color(0xFF111827)
+    val textSecondary = Color(0xFF6B7280)
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(surfaceBg)
+            .padding(16.dp)
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            // OriginOS Pill Search Bar
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
+                shape = RoundedCornerShape(25.dp),
+                color = cardBg,
+                border = BorderStroke(1.dp, cardBorder),
+                shadowElevation = 1.dp
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    AppIcon(DefaultAppIcons.search, contentDescription = null, tint = vivoBlue, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        "Search contacts & numbers",
+                        color = textSecondary,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(vivoBlueContainer),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AppIcon(DefaultAppIcons.more, contentDescription = null, tint = vivoBlue, modifier = Modifier.size(16.dp))
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(14.dp))
+
+            // OriginOS Favorite Contact Cards (Stylish Squircles)
+            Text(
+                "Frequent contacts",
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                color = textSecondary,
+                modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                // Card 1 - Jane
+                Card(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(86.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = cardBg),
+                    border = BorderStroke(1.dp, Color(0xFFBFDBFE))
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(36.dp),
+                            shape = RoundedCornerShape(11.dp),
+                            color = Color(0xFFEFF6FF),
+                            border = BorderStroke(1.dp, Color(0xFF93C5FD))
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text("JD", color = vivoBlue, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            }
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text("Jane", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), color = textPrimary)
+                    }
+                }
+
+                // Card 2 - Alex
+                Card(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(86.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = cardBg),
+                    border = BorderStroke(1.dp, Color(0xFFBBF7D0))
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(36.dp),
+                            shape = RoundedCornerShape(11.dp),
+                            color = Color(0xFFF0FDF4),
+                            border = BorderStroke(1.dp, Color(0xFF86EFAC))
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text("AS", color = Color(0xFF16A34A), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            }
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text("Alex", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), color = textPrimary)
+                    }
+                }
+
+                // Card 3 - Mom
+                Card(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(86.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = cardBg),
+                    border = BorderStroke(1.dp, Color(0xFFFED7AA))
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(36.dp),
+                            shape = RoundedCornerShape(11.dp),
+                            color = Color(0xFFFFF7ED),
+                            border = BorderStroke(1.dp, Color(0xFFFDBA74))
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text("M", color = Color(0xFFEA580C), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            }
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text("Mom", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), color = textPrimary)
+                    }
+                }
+
+                // Card 4 - Add New Contact Card
+                Card(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(86.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = cardBg.copy(alpha = 0.6f)),
+                    border = BorderStroke(1.dp, cardBorder)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(36.dp),
+                            shape = RoundedCornerShape(11.dp),
+                            color = surfaceBg,
+                            border = BorderStroke(1.dp, cardBorder)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                AppIcon(DefaultAppIcons.personAdd, contentDescription = null, tint = textSecondary, modifier = Modifier.size(18.dp))
+                            }
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text("Add", style = MaterialTheme.typography.labelMedium, color = textSecondary)
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(14.dp))
+
+            // Recent Calls Card (OriginOS Squircle Group with Card Avatars)
+            Text(
+                "Recent calls",
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                color = textSecondary,
+                modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+            )
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = cardBg),
+                border = BorderStroke(1.dp, cardBorder)
+            ) {
+                Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                    // Call Row 1
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Stylish Squircle Avatar Card
+                        Surface(
+                            modifier = Modifier.size(46.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            color = Color(0xFFEFF6FF),
+                            border = BorderStroke(1.dp, Color(0xFFBFDBFE)),
+                            shadowElevation = 0.5.dp
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text("JD", color = vivoBlue, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            }
+                        }
+                        Spacer(Modifier.width(14.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Jane Doe", style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = textPrimary)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                AppIcon(DefaultAppIcons.callReceived, contentDescription = null, tint = vivoCyan, modifier = Modifier.size(14.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("Mobile · 10:24 AM", style = MaterialTheme.typography.bodySmall, color = textSecondary)
+                            }
+                        }
+                        IconButton(onClick = {}) {
+                            AppIcon(DefaultAppIcons.phone, contentDescription = null, tint = vivoBlue)
+                        }
+                    }
+
+                    HorizontalDivider(color = cardBorder.copy(alpha = 0.6f), modifier = Modifier.padding(horizontal = 16.dp))
+
+                    // Call Row 2
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Stylish Squircle Avatar Card
+                        Surface(
+                            modifier = Modifier.size(46.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            color = Color(0xFFF0FDF4),
+                            border = BorderStroke(1.dp, Color(0xFFBBF7D0)),
+                            shadowElevation = 0.5.dp
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text("AS", color = Color(0xFF16A34A), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            }
+                        }
+                        Spacer(Modifier.width(14.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("+1 (555) 019-2834", style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = textPrimary)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                AppIcon(DefaultAppIcons.callMade, contentDescription = null, tint = textSecondary, modifier = Modifier.size(14.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("Outgoing · Yesterday", style = MaterialTheme.typography.bodySmall, color = textSecondary)
+                            }
+                        }
+                        IconButton(onClick = {}) {
+                            AppIcon(DefaultAppIcons.phone, contentDescription = null, tint = vivoBlue)
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            // Dialpad Section with Vivo Tactile Styling
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceEvenly
+            ) {
+                // Keypad Rows
+                listOf(
+                    listOf("1" to "", "2" to "ABC", "3" to "DEF"),
+                    listOf("4" to "GHI", "5" to "JKL", "6" to "MNO"),
+                    listOf("7" to "PQRS", "8" to "TUV", "9" to "WXYZ"),
+                    listOf("*" to "", "0" to "+", "#" to "")
+                ).forEach { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        row.forEach { (digit, letters) ->
+                            Surface(
+                                modifier = Modifier.size(58.dp),
+                                shape = RoundedCornerShape(20.dp),
+                                color = cardBg,
+                                border = BorderStroke(1.dp, cardBorder.copy(alpha = 0.8f)),
+                                shadowElevation = 1.dp
+                            ) {
+                                Column(
+                                    modifier = Modifier.fillMaxSize(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    Text(digit, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold, fontSize = 20.sp), color = textPrimary)
+                                    if (letters.isNotEmpty()) {
+                                        Text(letters, style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Normal), color = textSecondary)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Call Button Row (Vivo Blue Squircle)
+                Surface(
+                    modifier = Modifier
+                        .size(width = 84.dp, height = 54.dp),
+                    shape = RoundedCornerShape(22.dp),
+                    color = vivoBlue,
+                    shadowElevation = 3.dp
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AppIcon(DefaultAppIcons.phone, contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 380, heightDp = 800)
+@Composable
+fun VivoStyleDarkRedesignPreview() {
+    val vivoBlue = Color(0xFF0F77FF)
+    val vivoCyan = Color(0xFF3ACAFA)
+    val vivoBlueContainer = Color(0x330F77FF)
+    val surfaceBg = Color(0xFF0E1217)
+    val cardBg = Color(0xFF161B22)
+    val cardBorder = Color(0xFF242C38)
+    val textPrimary = Color(0xFFF9FAFB)
+    val textSecondary = Color(0xFF9CA3AF)
+    val keyBg = Color(0xFF1E2633)
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(surfaceBg)
+            .padding(16.dp)
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            // OriginOS Pill Search Bar (Dark)
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
+                shape = RoundedCornerShape(25.dp),
+                color = cardBg,
+                border = BorderStroke(1.dp, cardBorder)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    AppIcon(DefaultAppIcons.search, contentDescription = null, tint = vivoCyan, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        "Search contacts & numbers",
+                        color = textSecondary,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(vivoBlueContainer),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AppIcon(DefaultAppIcons.more, contentDescription = null, tint = vivoCyan, modifier = Modifier.size(16.dp))
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(14.dp))
+
+            // OriginOS Favorite Contact Cards (Dark)
+            Text(
+                "Frequent contacts",
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                color = textSecondary,
+                modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                // Card 1 - Jane
+                Card(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(86.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = cardBg),
+                    border = BorderStroke(1.dp, Color(0xFF1E3A8A))
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(36.dp),
+                            shape = RoundedCornerShape(11.dp),
+                            color = Color(0xFF172554),
+                            border = BorderStroke(1.dp, Color(0xFF2563EB))
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text("JD", color = Color(0xFF60A5FA), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            }
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text("Jane", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), color = textPrimary)
+                    }
+                }
+
+                // Card 2 - Alex
+                Card(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(86.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = cardBg),
+                    border = BorderStroke(1.dp, Color(0xFF065F46))
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(36.dp),
+                            shape = RoundedCornerShape(11.dp),
+                            color = Color(0xFF064E3B),
+                            border = BorderStroke(1.dp, Color(0xFF059669))
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text("AS", color = Color(0xFF34D399), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            }
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text("Alex", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), color = textPrimary)
+                    }
+                }
+
+                // Card 3 - Mom
+                Card(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(86.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = cardBg),
+                    border = BorderStroke(1.dp, Color(0xFF7C2D12))
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(36.dp),
+                            shape = RoundedCornerShape(11.dp),
+                            color = Color(0xFF431407),
+                            border = BorderStroke(1.dp, Color(0xFFC2410C))
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text("M", color = Color(0xFFFB923C), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            }
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text("Mom", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), color = textPrimary)
+                    }
+                }
+
+                // Card 4 - Add
+                Card(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(86.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = cardBg.copy(alpha = 0.5f)),
+                    border = BorderStroke(1.dp, cardBorder)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(36.dp),
+                            shape = RoundedCornerShape(11.dp),
+                            color = surfaceBg,
+                            border = BorderStroke(1.dp, cardBorder)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                AppIcon(DefaultAppIcons.personAdd, contentDescription = null, tint = textSecondary, modifier = Modifier.size(18.dp))
+                            }
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text("Add", style = MaterialTheme.typography.labelMedium, color = textSecondary)
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(14.dp))
+
+            Text(
+                "Recent calls",
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                color = textSecondary,
+                modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+            )
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = cardBg),
+                border = BorderStroke(1.dp, cardBorder)
+            ) {
+                Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Squircle Card Avatar
+                        Surface(
+                            modifier = Modifier.size(46.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            color = Color(0xFF172554),
+                            border = BorderStroke(1.dp, Color(0xFF1E3A8A))
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text("JD", color = Color(0xFF60A5FA), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            }
+                        }
+                        Spacer(Modifier.width(14.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Jane Doe", style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = textPrimary)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                AppIcon(DefaultAppIcons.callReceived, contentDescription = null, tint = vivoCyan, modifier = Modifier.size(14.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("Mobile · 10:24 AM", style = MaterialTheme.typography.bodySmall, color = textSecondary)
+                            }
+                        }
+                        IconButton(onClick = {}) {
+                            AppIcon(DefaultAppIcons.phone, contentDescription = null, tint = vivoCyan)
+                        }
+                    }
+
+                    HorizontalDivider(color = cardBorder, modifier = Modifier.padding(horizontal = 16.dp))
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Squircle Card Avatar
+                        Surface(
+                            modifier = Modifier.size(46.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            color = Color(0xFF0F2942),
+                            border = BorderStroke(1.dp, Color(0xFF1E40AF))
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text("AS", color = Color(0xFF38BDF8), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            }
+                        }
+                        Spacer(Modifier.width(14.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("+1 (555) 019-2834", style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = textPrimary)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                AppIcon(DefaultAppIcons.callMade, contentDescription = null, tint = textSecondary, modifier = Modifier.size(14.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("Outgoing · Yesterday", style = MaterialTheme.typography.bodySmall, color = textSecondary)
+                            }
+                        }
+                        IconButton(onClick = {}) {
+                            AppIcon(DefaultAppIcons.phone, contentDescription = null, tint = vivoCyan)
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            // Dialpad Section (Dark Mode)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceEvenly
+            ) {
+                listOf(
+                    listOf("1" to "", "2" to "ABC", "3" to "DEF"),
+                    listOf("4" to "GHI", "5" to "JKL", "6" to "MNO"),
+                    listOf("7" to "PQRS", "8" to "TUV", "9" to "WXYZ"),
+                    listOf("*" to "", "0" to "+", "#" to "")
+                ).forEach { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        row.forEach { (digit, letters) ->
+                            Surface(
+                                modifier = Modifier.size(58.dp),
+                                shape = RoundedCornerShape(20.dp),
+                                color = keyBg,
+                                border = BorderStroke(1.dp, cardBorder)
+                            ) {
+                                Column(
+                                    modifier = Modifier.fillMaxSize(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    Text(digit, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold, fontSize = 20.sp), color = textPrimary)
+                                    if (letters.isNotEmpty()) {
+                                        Text(letters, style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Normal), color = textSecondary)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Call Button (Dark Mode Squircle)
+                Surface(
+                    modifier = Modifier
+                        .size(width = 84.dp, height = 54.dp),
+                    shape = RoundedCornerShape(22.dp),
+                    color = vivoBlue,
+                    shadowElevation = 3.dp
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AppIcon(DefaultAppIcons.phone, contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+

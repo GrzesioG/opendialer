@@ -6,11 +6,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -147,6 +149,9 @@ internal fun HomeScreen(
                 },
                 expanded = false,
                 onExpandedChange = {},
+                colors = SearchBarDefaults.colors(
+                    containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f)
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
@@ -155,7 +160,9 @@ internal fun HomeScreen(
         },
         bottomBar = {
             val icons = LocalAppIcons.current
-            NavigationBar {
+            NavigationBar(
+                containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)
+            ) {
                 NavigationBarItem(
                     selected = currentTab == HomeTab.CALLS,
                     icon = {
@@ -205,7 +212,12 @@ internal fun HomeScreen(
             }
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { onOpenDialpad("") }) {
+            FloatingActionButton(
+                onClick = { onOpenDialpad("") },
+                shape = RoundedCornerShape(20.dp),
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ) {
                 AppIcon(
                     LocalAppIcons.current.dialpad,
                     contentDescription = null,

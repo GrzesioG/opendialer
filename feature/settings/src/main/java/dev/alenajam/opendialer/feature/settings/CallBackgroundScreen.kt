@@ -46,6 +46,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,7 +76,11 @@ import java.io.File
 fun CallBackgroundScreen(onNavigateBack: () -> Unit) {
     val context = LocalContext.current
     val icons = LocalAppIcons.current
-    var selectedTabIndex by remember { mutableIntStateOf(0) }
+    // Saveable so the tab survives activity recreation while the photo picker is open.
+    var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
+    // Direction the photo picker was opened for. The result can arrive after recreation, so it must
+    // not depend on whichever tab happens to be selected at that point.
+    var pickForIncoming by rememberSaveable { mutableStateOf(true) }
     var incomingConfig by remember {
         mutableStateOf(SharedPreferenceHelper.getIncomingCallBackground(context))
     }
@@ -100,18 +105,29 @@ fun CallBackgroundScreen(onNavigateBack: () -> Unit) {
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri: Uri? ->
         if (uri != null) {
-            val savedPath = SharedPreferenceHelper.saveCallBackgroundImage(context, uri, isIncomingTab)
+            val forIncoming = pickForIncoming
+            val savedPath = SharedPreferenceHelper.saveCallBackgroundImage(context, uri, forIncoming)
             if (savedPath != null) {
-                updateConfig(
-                    activeConfig.copy(
-                        type = CallBackgroundType.IMAGE,
-                        imagePath = savedPath
-                    )
-                )
+                if (forIncoming) {
+                    val newConfig = SharedPreferenceHelper.getIncomingCallBackground(context)
+                        .copy(type = CallBackgroundType.IMAGE, imagePath = savedPath)
+                    SharedPreferenceHelper.setIncomingCallBackground(context, newConfig)
+                    incomingConfig = newConfig
+                } else {
+                    val newConfig = SharedPreferenceHelper.getOutgoingCallBackground(context)
+                        .copy(type = CallBackgroundType.IMAGE, imagePath = savedPath)
+                    SharedPreferenceHelper.setOutgoingCallBackground(context, newConfig)
+                    outgoingConfig = newConfig
+                }
             } else {
                 Toast.makeText(context, R.string.failed_to_load_image, Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    fun launchImagePicker() {
+        pickForIncoming = isIncomingTab
+        pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
 
     Scaffold(
@@ -233,9 +249,7 @@ fun CallBackgroundScreen(onNavigateBack: () -> Unit) {
                             if (activeConfig.imagePath?.let { File(it).exists() } == true) {
                                 updateConfig(activeConfig.copy(type = CallBackgroundType.IMAGE))
                             } else {
-                                pickMedia.launch(
-                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                                )
+                                launchImagePicker()
                             }
                         }
                     )
@@ -259,9 +273,7 @@ fun CallBackgroundScreen(onNavigateBack: () -> Unit) {
                                     Spacer(Modifier.width(12.dp))
                                     OutlinedButton(
                                         onClick = {
-                                            pickMedia.launch(
-                                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                                            )
+                                            launchImagePicker()
                                         }
                                     ) {
                                         Text(stringResource(R.string.change_image))
@@ -284,9 +296,7 @@ fun CallBackgroundScreen(onNavigateBack: () -> Unit) {
                             } else {
                                 Button(
                                     onClick = {
-                                        pickMedia.launch(
-                                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                                        )
+                                        launchImagePicker()
                                     }
                                 ) {
                                     AppIcon(icons.image, contentDescription = null, modifier = Modifier.size(18.dp))

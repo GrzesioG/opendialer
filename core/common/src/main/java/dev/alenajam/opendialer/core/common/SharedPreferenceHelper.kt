@@ -219,26 +219,38 @@ object SharedPreferenceHelper {
         editor.apply()
     }
 
+    private fun callBackgroundFilePrefix(isIncoming: Boolean): String =
+        if (isIncoming) "call_bg_incoming" else "call_bg_outgoing"
+
+    private fun deleteCallBackgroundFiles(context: Context, isIncoming: Boolean, keep: File? = null) {
+        val prefix = callBackgroundFilePrefix(isIncoming)
+        context.filesDir.listFiles { file -> file.name.startsWith(prefix) }
+            ?.filter { it != keep }
+            ?.forEach { it.delete() }
+    }
+
+    /**
+     * Copies the picked image into app storage and returns its path, or null on failure.
+     *
+     * Every pick gets a new file name. Re-using one fixed name made the saved config identical to the
+     * previous one, so the UI never refreshed and image caches kept showing the old picture.
+     */
     fun saveCallBackgroundImage(context: Context, uri: Uri, isIncoming: Boolean): String? {
-        return runCatching {
-            val fileName = if (isIncoming) "call_bg_incoming.jpg" else "call_bg_outgoing.jpg"
-            val destFile = File(context.filesDir, fileName)
-            context.contentResolver.openInputStream(uri)?.use { input ->
-                destFile.outputStream().use { output ->
-                    input.copyTo(output)
-                }
-            }
-            destFile.absolutePath
-        }.getOrNull()
+        val destFile = File(context.filesDir, "${callBackgroundFilePrefix(isIncoming)}_${System.currentTimeMillis()}.jpg")
+        val saved = runCatching {
+            val input = context.contentResolver.openInputStream(uri) ?: return@runCatching false
+            input.use { source -> destFile.outputStream().use { source.copyTo(it) } }
+            destFile.length() > 0L
+        }.getOrDefault(false)
+        if (!saved) {
+            destFile.delete()
+            return null
+        }
+        deleteCallBackgroundFiles(context, isIncoming, keep = destFile)
+        return destFile.absolutePath
     }
 
     fun clearCallBackgroundImage(context: Context, isIncoming: Boolean) {
-        runCatching {
-            val fileName = if (isIncoming) "call_bg_incoming.jpg" else "call_bg_outgoing.jpg"
-            val file = File(context.filesDir, fileName)
-            if (file.exists()) {
-                file.delete()
-            }
-        }
+        runCatching { deleteCallBackgroundFiles(context, isIncoming) }
     }
 }
